@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare Hospital Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --success-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --sidebar-width: 250px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f7fb;
+            color: var(--dark-color);
+            overflow-x: hidden;
+        }
+        
+        /* Sidebar Styles */
+        #sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            transition: all 0.3s;
+            z-index: 1000;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        #sidebar .sidebar-header {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        #sidebar .sidebar-header h3 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        #sidebar ul.components {
+            padding: 0;
+            list-style: none;
+        }
+        
+        #sidebar ul li a {
+            padding: 15px 20px;
+            font-size: 16px;
+            display: block;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        #sidebar ul li a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid white;
+        }
+        
+        #sidebar ul li.active > a {
+            background: rgba(255, 255, 255, 0.15);
+            border-left: 4px solid white;
+        }
+        
+        #sidebar ul li a i {
+            margin-right: 10px;
+            width: 25px;
+            text-align: center;
+        }
+        
+        /* Content Styles */
+        #content {
+            width: calc(100% - var(--sidebar-width));
+            padding: 20px;
+            min-height: 100vh;
+            transition: all 0.3s;
+            margin-left: var(--sidebar-width);
+        }
+        
+        #navbar-top {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        
+        #sidebarCollapse {
+            display: none;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+            border: none;
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: white;
+            font-weight: 600;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card .icon {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 40px;
+            opacity: 0.2;
+            color: var(--primary-color);
+        }
+        
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .stat-card .label {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #dc3545;
+            color: white;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 10px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            #sidebar {
+                margin-left: -var(--sidebar-width);
+            }
+            #sidebar.active {
+                margin-left: 0;
+            }
+            #content {
+                width: 100%;
+                margin-left: 0;
+            }
+            #sidebarCollapse {
+                display: block;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            #sidebar {
+                width: 200px;
+                --sidebar-width: 200px;
+            }
+        }
+        
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .appointment-card {
+            display: flex;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+        
+        .appointment-card:last-child {
+            border-bottom: none;
+        }
+        
+        .patient-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #4361ee;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        
+        .appointment-info h6 {
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .appointment-meta {
+            font-size: 13px;
+            color: #6c757d;
+        }
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #85754d;
+        }
+        
+        .status-approved {
+            background-color: #d4edda;
+            color: #3c763d;
+        }
+        
+        .status-completed {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav id="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-hospital"></i> MediCare Admin</h3>
+        </div>
+
+        <ul class="components">
+            <li class="active">
+                <a href="index.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            </li>
+            <li>
+                <a href="hospital-profile.html"><i class="fas fa-hospital"></i> Hospital Profile</a>
+            </li>
+            <li>
+                <a href="doctor-management.html"><i class="fas fa-user-md"></i> Doctor Management</a>
+            </li>
+            <li>
+                <a href="appointment-management.html"><i class="fas fa-calendar-check"></i> Appointment Management</a>
+            </li>
+            <li>
+                <a href="patient-management.html"><i class="fas fa-users"></i> Patient Management</a>
+            </li>
+            <li>
+                <a href="service-management.html"><i class="fas fa-flask"></i> Service Management</a>
+            </li>
+            <li>
+                <a href="availability.html"><i class="fas fa-clock"></i> Hospital Availability</a>
+            </li>
+            <li>
+                <a href="analytics.html"><i class="fas fa-chart-line"></i> Analytics & Reports</a>
+            </li>
+            <li>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications <span class="notification-badge">5</span></a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Page Content -->
+    <div id="content">
+        <button id="sidebarCollapse" class="btn">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <nav id="navbar-top" class="navbar navbar-expand-lg navbar-light">
+            <div class="container-fluid">
+                <h2 class="h4 mb-0">Dashboard Overview</h2>
+                <div class="ms-auto d-flex align-items-center">
+                    <div class="dropdown me-3">
+                        <button class="btn btn-light dropdown-toggle" type="button" id="notificationDropdown" data-bs-toggle="dropdown">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge bg-danger rounded-circle" style="position: absolute; top: 8px; right: 8px; font-size: 0.6em;">3</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" style="width: 350px;">
+                            <li><h6 class="dropdown-header">Notifications</h6></li>
+                            <li><a class="dropdown-item" href="#"><strong>New Appointment:</strong> John Doe with Dr. Smith at 10:00 AM</a></li>
+                            <li><a class="dropdown-item" href="#"><strong>Pending Approval:</strong> 2 new patient registrations</a></li>
+                            <li><a class="dropdown-item" href="#"><strong>Low Stock:</strong> Blood test kits running low</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-center" href="notifications.html">View all notifications</a></li>
+                        </ul>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn d-flex align-items-center" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                            <img src="https://ui-avatars.com/api/?name=Hospital+Admin&background=4361ee&color=fff" class="user-avatar" alt="Admin">
+                            <span>Admin</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i> Profile</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i> Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="quick-stats">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="label">Appointments Today</div>
+                    <div class="value">48</div>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-arrow-up text-success me-1"></i>
+                        <span class="text-success">12% from yesterday</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="icon">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="label">Active Doctors</div>
+                    <div class="value">12</div>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-arrow-up text-success me-1"></i>
+                        <span class="text-success">2 new this week</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="label">Total Patients</div>
+                    <div class="value">1,245</div>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-arrow-up text-success me-1"></i>
+                        <span class="text-success">8% from last month</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <div class="label">Services Offered</div>
+                    <div class="value">24</div>
+                    <div class="d-flex align-items-center">
+                        <span class="text-muted">3 pending approvals</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>Appointment Statistics</span>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary active">Week</button>
+                            <button class="btn btn-outline-primary">Month</button>
+                            <button class="btn btn-outline-primary">Year</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="appointmentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        Today's Appointments
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="appointment-card">
+                            <div class="patient-avatar">JD</div>
+                            <div class="appointment-info flex-grow-1">
+                                <h6>John Doe</h6>
+                                <div class="appointment-meta">
+                                    <i class="far fa-clock me-1"></i> 10:00 AM - 
+                                    <i class="fas fa-user-md ms-2 me-1"></i> Dr. Smith (Cardiology)
+                                </div>
+                            </div>
+                            <span class="status-badge status-approved">Approved</span>
+                        </div>
+                        
+                        <div class="appointment-card">
+                            <div class="patient-avatar" style="background-color: #118ab2;">JS</div>
+                            <div class="appointment-info flex-grow-1">
+                                <h6>Jane Smith</h6>
+                                <div class="appointment-meta">
+                                    <i class="far fa-clock me-1"></i> 10:30 AM - 
+                                    <i class="fas fa-user-md ms-2 me-1"></i> Dr. Johnson (Neurology)
+                                </div>
+                            </div>
+                            <span class="status-badge status-pending">Pending</span>
+                        </div>
+                        
+                        <div class="appointment-card">
+                            <div class="patient-avatar" style="background-color: #06d6a0;">AB</div>
+                            <div class="appointment-info flex-grow-1">
+                                <h6>Alice Brown</h6>
+                                <div class="appointment-meta">
+                                    <i class="far fa-clock me-1"></i> 11:00 AM - 
+                                    <i class="fas fa-user-md ms-2 me-1"></i> Dr. Williams (Orthopedics)
+                                </div>
+                            </div>
+                            <span class="status-badge status-approved">Approved</span>
+                        </div>
+                        
+                        <div class="appointment-card">
+                            <div class="patient-avatar" style="background-color: #ef476f;">RT</div>
+                            <div class="appointment-info flex-grow-1">
+                                <h6>Robert Taylor</h6>
+                                <div class="appointment-meta">
+                                    <i class="far fa-clock me-1"></i> 11:30 AM - 
+                                    <i class="fas fa-user-md ms-2 me-1"></i> Dr. Smith (Cardiology)
+                                </div>
+                            </div>
+                            <span class="status-badge status-approved">Approved</span>
+                        </div>
+                        
+                        <div class="text-center p-3 border-top">
+                            <a href="appointment-management.html" class="btn btn-primary w-100">View All Appointments</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        Most Booked Services
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Blood Test
+                                <span class="badge bg-primary rounded-pill">28%</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                X-Ray
+                                <span class="badge bg-primary rounded-pill">22%</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                MRI Scan
+                                <span class="badge bg-primary rounded-pill">18%</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Cardiology Consultation
+                                <span class="badge bg-primary rounded-pill">15%</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Dental Checkup
+                                <span class="badge bg-primary rounded-pill">12%</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        Doctor Availability
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Doctor</th>
+                                        <th>Specialty</th>
+                                        <th>Status</th>
+                                        <th>Today's Appointments</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Dr. Smith</td>
+                                        <td>Cardiology</td>
+                                        <td><span class="badge bg-success">Available</span></td>
+                                        <td>6/8</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Dr. Johnson</td>
+                                        <td>Neurology</td>
+                                        <td><span class="badge bg-warning">On Leave</span></td>
+                                        <td>0/0</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Dr. Williams</td>
+                                        <td>Orthopedics</td>
+                                        <td><span class="badge bg-success">Available</span></td>
+                                        <td>5/7</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Dr. Davis</td>
+                                        <td>Pediatrics</td>
+                                        <td><span class="badge bg-success">Available</span></td>
+                                        <td>4/6</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Dr. Miller</td>
+                                        <td>Dermatology</td>
+                                        <td><span class="badge bg-danger">Not Available</span></td>
+                                        <td>0/5</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer class="text-center py-4 text-muted">
+            &copy; 2023 MediCare Hospital Management System. All rights reserved.
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // Toggle sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarCollapse = document.getElementById('sidebarCollapse');
+            
+            sidebarCollapse.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+            });
+            
+            // Appointment Chart
+            const appointmentCtx = document.getElementById('appointmentChart').getContext('2d');
+            const appointmentChart = new Chart(appointmentCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [
+                        {
+                            label: 'Completed',
+                            data: [32, 45, 38, 52, 61, 44, 39],
+                            borderColor: '#4361ee',
+                            backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'Pending',
+                            data: [8, 12, 10, 15, 9, 6, 11],
+                            borderColor: '#ff9e00',
+                            backgroundColor: 'rgba(255, 158, 0, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'Cancelled',
+                            data: [3, 5, 4, 6, 2, 1, 3],
+                            borderColor: '#ff5252',
+                            backgroundColor: 'rgba(255, 82, 82, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            grid: {
+                                drawBorder: false,
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Add active class to current page in sidebar
+            const currentLocation = window.location.pathname.split('/').pop();
+            const sidebarLinks = document.querySelectorAll('#sidebar ul li a');
+            
+            sidebarLinks.forEach(link => {
+                const linkPath = link.getAttribute('href');
+                if (linkPath === currentLocation) {
+                    link.parentElement.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

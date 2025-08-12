@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Management - MediCare Admin</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3f37c9;
+      --success: #4cc9f0;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --sidebar-width: 280px;
+      --header-height: 60px;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f5f7fb;
+      overflow-x: hidden;
+    }
+    
+    /* Sidebar Styles */
+    #sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--primary), var(--secondary));
+      color: white;
+      height: 100vh;
+      position: fixed;
+      transition: all 0.3s;
+      z-index: 1000;
+      box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+    }
+    
+    #sidebar .logo {
+      padding: 20px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+    }
+    
+    #sidebar .logo i {
+      margin-right: 10px;
+      font-size: 1.8rem;
+    }
+    
+    #sidebar .nav-link {
+      color: rgba(255, 255, 255, 0.8);
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      border-radius: 0;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+    }
+    
+    #sidebar .nav-link:hover, #sidebar .nav-link.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+    }
+    
+    #sidebar .nav-link i {
+      margin-right: 10px;
+      width: 20px;
+      text-align: center;
+    }
+    
+    #sidebar .nav-title {
+      padding: 15px 20px 5px;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    /* Main Content Styles */
+    #main-content {
+      margin-left: var(--sidebar-width);
+      transition: all 0.3s;
+    }
+    
+    #header {
+      height: var(--header-height);
+      background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      position: fixed;
+      width: calc(100% - var(--sidebar-width));
+      transition: all 0.3s;
+      z-index: 900;
+    }
+    
+    .menu-toggle {
+      font-size: 1.2rem;
+      color: var(--dark);
+      cursor: pointer;
+    }
+    
+    .search-box {
+      width: 300px;
+      position: relative;
+    }
+    
+    .search-box input {
+      border-radius: 20px;
+      padding-left: 40px;
+      height: 40px;
+      border: 1px solid #e0e0e0;
+    }
+    
+    .search-box i {
+      position: absolute;
+      left: 15px;
+      top: 12px;
+      color: #9e9e9e;
+    }
+    
+    .profile-dropdown img {
+      width: 36px;
+      height: 36px;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    
+    /* Service Management Styles */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+    
+    .filter-pill {
+      background-color: #e9ecef;
+      border-radius: 20px;
+      padding: 5px 15px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+    }
+    
+    .filter-pill i {
+      margin-left: 8px;
+      cursor: pointer;
+    }
+    
+    .service-card {
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      transition: all 0.2s;
+      border: 1px solid #e9ecef;
+      overflow: hidden;
+      margin-bottom: 15px;
+    }
+    
+    .service-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+    }
+    
+    .service-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+    }
+    
+    .service-icon.lab {
+      background-color: rgba(67, 97, 238, 0.15);
+      color: var(--primary);
+    }
+    
+    .service-icon.imaging {
+      background-color: rgba(76, 201, 240, 0.15);
+      color: #4cc9f0;
+    }
+    
+    .service-icon.consultation {
+      background-color: rgba(118, 113, 213, 0.15);
+      color: #7671d5;
+    }
+    
+    .service-icon.procedure {
+      background-color: rgba(247, 37, 133, 0.15);
+      color: #f72585;
+    }
+    
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    
+    .status-active {
+      background-color: rgba(40, 167, 69, 0.15);
+      color: #28a745;
+    }
+    
+    .status-inactive {
+      background-color: rgba(108, 117, 125, 0.15);
+      color: #6c757d;
+    }
+    
+    .action-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    
+    .action-btn:hover {
+      transform: translateY(-2px);
+    }
+    
+    .edit-btn {
+      background-color: rgba(67, 97, 238, 0.1);
+      color: var(--primary);
+      margin-right: 5px;
+    }
+    
+    .delete-btn {
+      background-color: rgba(220, 53, 69, 0.1);
+      color: #dc3545;
+    }
+    
+    .category-badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    
+    .category-lab {
+      background-color: rgba(67, 97, 238, 0.1);
+      color: var(--primary);
+    }
+    
+    .category-imaging {
+      background-color: rgba(76, 201, 240, 0.1);
+      color: #4cc9f0;
+    }
+    
+    .category-consultation {
+      background-color: rgba(118, 113, 213, 0.1);
+      color: #7671d5;
+    }
+    
+    .category-procedure {
+      background-color: rgba(247, 37, 133, 0.1);
+      color: #f72585;
+    }
+    
+    .service-stats {
+      background-color: #f8f9fa;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    
+    .stat-item {
+      text-align: center;
+      padding: 15px;
+      border-radius: 8px;
+      background: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .stat-item h3 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 10px 0;
+    }
+    
+    /* Responsive Styles */
+    @media (max-width: 992px) {
+      #sidebar {
+        margin-left: -var(--sidebar-width);
+      }
+      
+      #sidebar.active {
+        margin-left: 0;
+      }
+      
+      #main-content, #header {
+        width: 100%;
+        margin-left: 0;
+      }
+      
+      .search-box {
+        width: 200px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .search-box {
+        display: none;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      #sidebar .logo span {
+        display: none;
+      }
+      
+      #sidebar .nav-link span {
+        display: none;
+      }
+      
+      #sidebar .nav-link i {
+        font-size: 1.2rem;
+        margin-right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div class="logo">
+      <i class="fas fa-hospital"></i>
+      <span>MediCare Admin</span>
+    </div>
+    
+    <div class="px-3 mt-4">
+      <div class="nav-title">Main Navigation</div>
+      
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="hospital-profile.html" class="nav-link">
+            <i class="fas fa-building"></i>
+            <span>Hospital Profile</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="doctor-management.html" class="nav-link">
+            <i class="fas fa-user-md"></i>
+            <span>Doctor Management</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="appointment-management.html" class="nav-link">
+            <i class="fas fa-calendar-check"></i>
+            <span>Appointments</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="patient-management.html" class="nav-link">
+            <i class="fas fa-users"></i>
+            <span>Patients</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="service-management.html" class="nav-link active">
+            <i class="fas fa-flask"></i>
+            <span>Services</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="availability.html" class="nav-link">
+            <i class="fas fa-clock"></i>
+            <span>Availability</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="analytics.html" class="nav-link">
+            <i class="fas fa-chart-line"></i>
+            <span>Analytics</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="notifications.html" class="nav-link">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+          </a>
+        </li>
+      </ul>
+      
+      <div class="nav-title mt-4">Account</div>
+      
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div id="main-content">
+    <header id="header" class="d-flex align-items-center px-4">
+      <i class="fas fa-bars menu-toggle me-3" id="sidebarToggle"></i>
+      
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" class="form-control" placeholder="Search services...">
+      </div>
+      
+      <div class="ms-auto d-flex align-items-center">
+        <i class="fas fa-bell me-4" style="font-size: 1.2rem; color: #6c757d; cursor: pointer;"></i>
+        
+        <div class="dropdown profile-dropdown">
+          <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="https://ui-avatars.com/api/?name=Admin+User&background=4361ee&color=fff" alt="Admin">
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userDropdown">
+            <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Profile</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-4" style="padding-top: 70px;">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h4 mb-0">Service Management</h2>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addServiceModal">
+          <i class="fas fa-plus me-2"></i>Add Service
+        </button>
+      </div>
+      
+      <!-- Filter Section -->
+      <div class="card shadow-sm mb-4" style="border-radius: 12px; border: none;">
+        <div class="card-body p-3">
+          <div class="filter-pills mb-3">
+            <div class="filter-pill">All Services <i class="fas fa-times ms-2"></i></div>
+            <div class="filter-pill">Active <i class="fas fa-times ms-2"></i></div>
+          </div>
+          
+          <div class="row g-3">
+            <div class="col-md-3">
+              <select class="form-select" id="categoryFilter">
+                <option>All Categories</option>
+                <option selected>Laboratory</option>
+                <option>Imaging</option>
+                <option>Consultation</option>
+                <option>Procedures</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <select class="form-select" id="statusFilter">
+                <option>All Status</option>
+                <option selected>Active</option>
+                <option>Inactive</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <input type="text" class="form-control" placeholder="Search by name...">
+            </div>
+            <div class="col-md-3 d-flex">
+              <button class="btn btn-outline-secondary me-2 flex-grow-1">
+                <i class="fas fa-sync-alt"></i>
+              </button>
+              <button class="btn btn-outline-secondary flex-grow-1">
+                <i class="fas fa-filter"></i> Filter
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Service Stats -->
+      <div class="service-stats">
+        <div class="row">
+          <div class="col-md-3 col-6 mb-3 mb-md-0">
+            <div class="stat-item">
+              <i class="fas fa-flask fa-2x" style="color: #4361ee;"></i>
+              <h3>15</h3>
+              <div class="text-muted">Total Services</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6 mb-3 mb-md-0">
+            <div class="stat-item">
+              <i class="fas fa-check-circle fa-2x" style="color: #4cc9f0;"></i>
+              <h3>12</h3>
+              <div class="text-muted">Active Services</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6 mb-3 mb-md-0">
+            <div class="stat-item">
+              <i class="fas fa-chart-line fa-2x" style="color: #7209b7;"></i>
+              <h3>28%</h3>
+              <div class="text-muted">Most Booked</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="stat-item">
+              <i class="fas fa-calendar-check fa-2x" style="color: #f72585;"></i>
+              <h3>48</h3>
+              <div class="text-muted">Appointments Today</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Service Categories -->
+      <div class="card shadow-sm mb-4" style="border-radius: 12px; border: none;">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-4">Service Categories</h5>
+          
+          <div class="row">
+            <div class="col-md-3 col-6 mb-3">
+              <div class="d-flex align-items-center p-3 bg-light rounded" style="cursor: pointer;">
+                <div class="service-icon lab me-3">
+                  <i class="fas fa-flask"></i>
+                </div>
+                <div>
+                  <h6 class="mb-0">Laboratory</h6>
+                  <small class="text-muted">6 services</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+              <div class="d-flex align-items-center p-3 bg-light rounded" style="cursor: pointer;">
+                <div class="service-icon imaging me-3">
+                  <i class="fas fa-x-ray"></i>
+                </div>
+                <div>
+                  <h6 class="mb-0">Imaging</h6>
+                  <small class="text-muted">4 services</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+              <div class="d-flex align-items-center p-3 bg-light rounded" style="cursor: pointer;">
+                <div class="service-icon consultation me-3">
+                  <i class="fas fa-user-md"></i>
+                </div>
+                <div>
+                  <h6 class="mb-0">Consultation</h6>
+                  <small class="text-muted">3 services</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+              <div class="d-flex align-items-center p-3 bg-light rounded" style="cursor: pointer;">
+                <div class="service-icon procedure me-3">
+                  <i class="fas fa-procedures"></i>
+                </div>
+                <div>
+                  <h6 class="mb-0">Procedures</h6>
+                  <small class="text-muted">2 services</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Service List -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Services List</h5>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="sortDropdown" data-bs-toggle="dropdown">
+            Sort by: Most Popular
+          </button>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#">Name (A-Z)</a></li>
+            <li><a class="dropdown-item" href="#">Name (Z-A)</a></li>
+            <li><a class="dropdown-item" href="#">Price (Low to High)</a></li>
+            <li><a class="dropdown-item" href="#">Price (High to Low)</a></li>
+            <li><a class="dropdown-item" href="#">Most Popular</a></li>
+            <li><a class="dropdown-item" href="#">Least Popular</a></li>
+          </ul>
+        </div>
+      </div>
+      
+      <!-- Service 1 -->
+      <div class="service-card">
+        <div class="card-body p-3 d-flex align-items-center">
+          <div class="service-icon lab">
+            <i class="fas fa-vial"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h5 class="fw-bold mb-1">Blood Test</h5>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                  <span class="category-badge category-lab">Laboratory</span>
+                  <span class="badge bg-light text-dark">Complete Blood Count</span>
+                </div>
+                <p class="text-muted mb-0">Comprehensive blood analysis including hemoglobin, white blood cells, and platelet count.</p>
+              </div>
+              <div>
+                <span class="status-badge status-active mb-2 d-block">Active</span>
+                <div class="d-flex">
+                  <button class="action-btn edit-btn" data-bs-toggle="modal" data-bs-target="#editServiceModal">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="action-btn delete-btn" data-bs-toggle="modal" data-bs-target="#deleteServiceModal">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="row mt-3">
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-tag text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Price</div>
+                    <div class="fw-bold">$45</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-clock text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Duration</div>
+                    <div>30 minutes</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-chart-line text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Utilization</div>
+                    <div>28% of appointments</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="d-flex">
+                  <i class="fas fa-user-check text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Today's Appointments</div>
+                    <div>12</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Service 2 -->
+      <div class="service-card">
+        <div class="card-body p-3 d-flex align-items-center">
+          <div class="service-icon imaging">
+            <i class="fas fa-x-ray"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h5 class="fw-bold mb-1">X-Ray</h5>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                  <span class="category-badge category-imaging">Imaging</span>
+                  <span class="badge bg-light text-dark">Chest X-Ray</span>
+                </div>
+                <p class="text-muted mb-0">Standard X-ray imaging for chest, bones, and other areas as needed.</p>
+              </div>
+              <div>
+                <span class="status-badge status-active mb-2 d-block">Active</span>
+                <div class="d-flex">
+                  <button class="action-btn edit-btn" data-bs-toggle="modal" data-bs-target="#editServiceModal">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="action-btn delete-btn" data-bs-toggle="modal" data-bs-target="#deleteServiceModal">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="row mt-3">
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-tag text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Price</div>
+                    <div class="fw-bold">$75</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-clock text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Duration</div>
+                    <div>20 minutes</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-chart-line text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Utilization</div>
+                    <div>22% of appointments</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="d-flex">
+                  <i class="fas fa-user-check text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Today's Appointments</div>
+                    <div>9</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Service 3 -->
+      <div class="service-card">
+        <div class="card-body p-3 d-flex align-items-center">
+          <div class="service-icon imaging">
+            <i class="fas fa-mri"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h5 class="fw-bold mb-1">MRI Scan</h5>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                  <span class="category-badge category-imaging">Imaging</span>
+                  <span class="badge bg-light text-dark">Magnetic Resonance Imaging</span>
+                </div>
+                <p class="text-muted mb-0">Detailed imaging using magnetic fields and radio waves for soft tissue visualization.</p>
+              </div>
+              <div>
+                <span class="status-badge status-active mb-2 d-block">Active</span>
+                <div class="d-flex">
+                  <button class="action-btn edit-btn" data-bs-toggle="modal" data-bs-target="#editServiceModal">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="action-btn delete-btn" data-bs-toggle="modal" data-bs-target="#deleteServiceModal">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="row mt-3">
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-tag text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Price</div>
+                    <div class="fw-bold">$220</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-clock text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Duration</div>
+                    <div>45 minutes</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-chart-line text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Utilization</div>
+                    <div>18% of appointments</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="d-flex">
+                  <i class="fas fa-user-check text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Today's Appointments</div>
+                    <div>7</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Service 4 -->
+      <div class="service-card">
+        <div class="card-body p-3 d-flex align-items-center">
+          <div class="service-icon consultation">
+            <i class="fas fa-user-md"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h5 class="fw-bold mb-1">Consultation</h5>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                  <span class="category-badge category-consultation">Consultation</span>
+                  <span class="badge bg-light text-dark">General Consultation</span>
+                </div>
+                <p class="text-muted mb-0">Initial consultation with a specialist for diagnosis and treatment planning.</p>
+              </div>
+              <div>
+                <span class="status-badge status-active mb-2 d-block">Active</span>
+                <div class="d-flex">
+                  <button class="action-btn edit-btn" data-bs-toggle="modal" data-bs-target="#editServiceModal">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="action-btn delete-btn" data-bs-toggle="modal" data-bs-target="#deleteServiceModal">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="row mt-3">
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-tag text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Price</div>
+                    <div class="fw-bold">$90</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-clock text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Duration</div>
+                    <div>30 minutes</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-chart-line text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Utilization</div>
+                    <div>15% of appointments</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="d-flex">
+                  <i class="fas fa-user-check text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Today's Appointments</div>
+                    <div>5</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Service 5 -->
+      <div class="service-card">
+        <div class="card-body p-3 d-flex align-items-center">
+          <div class="service-icon procedure">
+            <i class="fas fa-tooth"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h5 class="fw-bold mb-1">Dental Cleaning</h5>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                  <span class="category-badge category-procedure">Procedures</span>
+                  <span class="badge bg-light text-dark">Professional Cleaning</span>
+                </div>
+                <p class="text-muted mb-0">Professional dental cleaning and examination by our certified dentists.</p>
+              </div>
+              <div>
+                <span class="status-badge status-active mb-2 d-block">Active</span>
+                <div class="d-flex">
+                  <button class="action-btn edit-btn" data-bs-toggle="modal" data-bs-target="#editServiceModal">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="action-btn delete-btn" data-bs-toggle="modal" data-bs-target="#deleteServiceModal">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="row mt-3">
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-tag text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Price</div>
+                    <div class="fw-bold">$85</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-clock text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Duration</div>
+                    <div>40 minutes</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-2 mb-md-0">
+                <div class="d-flex">
+                  <i class="fas fa-chart-line text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Utilization</div>
+                    <div>10% of appointments</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="d-flex">
+                  <i class="fas fa-user-check text-muted me-2 mt-1" style="width: 18px;"></i>
+                  <div>
+                    <div class="text-muted small">Today's Appointments</div>
+                    <div>3</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Pagination -->
+      <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+          <li class="page-item disabled">
+            <a class="page-link" href="#" tabindex="-1">Previous</a>
+          </li>
+          <li class="page-item active"><a class="page-link" href="#">1</a></li>
+          <li class="page-item"><a class="page-link" href="#">2</a></li>
+          <li class="page-item">
+            <a class="page-link" href="#">Next</a>
+          </li>
+        </ul>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Add Service Modal -->
+  <div class="modal fade" id="addServiceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content" style="border-radius: 12px;">
+        <div class="modal-header" style="border-bottom: none; padding: 20px 25px;">
+          <h5 class="modal-title fw-bold">Add New Service</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="padding: 0 25px 20px;">
+          <form id="addServiceForm">
+            <div class="row mb-4">
+              <div class="col-md-4 text-center">
+                <div class="position-relative d-inline-block mb-3">
+                  <div class="service-icon lab" style="width: 80px; height: 80px; font-size: 2rem; margin: 0 auto;">
+                    <i class="fas fa-flask" style="font-size: 1.8rem;"></i>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-primary position-absolute" 
+                          style="bottom: 5px; right: 5px; width: 30px; height: 30px; padding: 0; border-radius: 50%;">
+                    <i class="fas fa-camera"></i>
+                  </button>
+                </div>
+                <p class="text-muted mb-0">Service Icon</p>
+              </div>
+              <div class="col-md-8">
+                <div class="mb-3">
+                  <label for="serviceName" class="form-label">Service Name</label>
+                  <input type="text" class="form-control" id="serviceName" placeholder="e.g. Blood Test" required>
+                </div>
+                <div class="row mb-3">
+                  <div class="col-md-6">
+                    <label for="serviceCategory" class="form-label">Category</label>
+                    <select class="form-select" id="serviceCategory" required>
+                      <option value="">Select category</option>
+                      <option>Laboratory</option>
+                      <option>Imaging</option>
+                      <option>Consultation</option>
+                      <option>Procedures</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="serviceSubcategory" class="form-label">Subcategory</label>
+                    <input type="text" class="form-control" id="serviceSubcategory" placeholder="e.g. Complete Blood Count">
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <h6 class="fw-bold mb-3" style="border-bottom: 1px solid #eee; padding-bottom: 10px;">Service Details</h6>
+            
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="servicePrice" class="form-label">Price ($)</label>
+                <input type="number" class="form-control" id="servicePrice" min="1" required>
+              </div>
+              <div class="col-md-6">
+                <label for="serviceDuration" class="form-label">Duration (minutes)</label>
+                <input type="number" class="form-control" id="serviceDuration" min="5" required>
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label for="serviceDescription" class="form-label">Description</label>
+              <textarea class="form-control" id="serviceDescription" rows="3" 
+                        placeholder="Describe the service in detail..." required></textarea>
+            </div>
+            
+            <div class="mb-3">
+              <label for="serviceRequirements" class="form-label">Requirements/Preparation</label>
+              <textarea class="form-control" id="serviceRequirements" rows="2" 
+                        placeholder="Any special requirements or preparation needed..."></textarea>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Availability</label>
+              <div class="d-flex flex-wrap gap-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="mon" id="availableMonday" checked>
+                  <label class="form-check-label" for="availableMonday">Mon</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="tue" id="availableTuesday" checked>
+                  <label class="form-check-label" for="availableTuesday">Tue</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="wed" id="availableWednesday" checked>
+                  <label class="form-check-label" for="availableWednesday">Wed</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="thu" id="availableThursday" checked>
+                  <label class="form-check-label" for="availableThursday">Thu</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="fri" id="availableFriday" checked>
+                  <label class="form-check-label" for="availableFriday">Fri</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="sat" id="availableSaturday">
+                  <label class="form-check-label" for="availableSaturday">Sat</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="sun" id="availableSunday">
+                  <label class="form-check-label" for="availableSunday">Sun</label>
+                </div>
+              </div>
+            </div>
+            
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="startTime" class="form-label">Start Time</label>
+                <input type="time" class="form-control" id="startTime" value="09:00" required>
+              </div>
+              <div class="col-md-6">
+                <label for="endTime" class="form-label">End Time</label>
+                <input type="time" class="form-control" id="endTime" value="17:00" required>
+              </div>
+            </div>
+            
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" id="serviceStatus" checked>
+              <label class="form-check-label" for="serviceStatus">Service is active</label>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer" style="border-top: none; padding: 0 25px 20px;">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="saveServiceBtn">Save Service</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Service Modal -->
+  <div class="modal fade" id="editServiceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content" style="border-radius: 12px;">
+        <div class="modal-header" style="border-bottom: none; padding: 20px 25px;">
+          <h5 class="modal-title fw-bold">Edit Service</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="padding: 0 25px 20px;">
+          <form id="editServiceForm">
+            <div class="row mb-4">
+              <div class="col-md-4 text-center">
+                <div class="position-relative d-inline-block mb-3">
+                  <div class="service-icon imaging" style="width: 80px; height: 80px; font-size: 2rem; margin: 0 auto;">
+                    <i class="fas fa-x-ray" style="font-size: 1.8rem;"></i>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-primary position-absolute" 
+                          style="bottom: 5px; right: 5px; width: 30px; height: 30px; padding: 0; border-radius: 50%;">
+                    <i class="fas fa-camera"></i>
+                  </button>
+                </div>
+                <p class="text-muted mb-0">Service Icon</p>
+              </div>
+              <div class="col-md-8">
+                <div class="mb-3">
+                  <label for="editServiceName" class="form-label">Service Name</label>
+                  <input type="text" class="form-control" id="editServiceName" value="X-Ray" required>
+                </div>
+                <div class="row mb-3">
+                  <div class="col-md-6">
+                    <label for="editServiceCategory" class="form-label">Category</label>
+                    <select class="form-select" id="editServiceCategory" required>
+                      <option>Laboratory</option>
+                      <option selected>Imaging</option>
+                      <option>Consultation</option>
+                      <option>Procedures</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="editServiceSubcategory" class="form-label">Subcategory</label>
+                    <input type="text" class="form-control" id="editServiceSubcategory" value="Chest X-Ray">
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <h6 class="fw-bold mb-3" style="border-bottom: 1px solid #eee; padding-bottom: 10px;">Service Details</h6>
+            
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="editServicePrice" class="form-label">Price ($)</label>
+                <input type="number" class="form-control" id="editServicePrice" min="1" value="75" required>
+              </div>
+              <div class="col-md-6">
+                <label for="editServiceDuration" class="form-label">Duration (minutes)</label>
+                <input type="number" class="form-control" id="editServiceDuration" min="5" value="20" required>
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label for="editServiceDescription" class="form-label">Description</label>
+              <textarea class="form-control" id="editServiceDescription" rows="3">Standard X-ray imaging for chest, bones, and other areas as needed.</textarea>
+            </div>
+            
+            <div class="mb-3">
+              <label for="editServiceRequirements" class="form-label">Requirements/Preparation</label>
+              <textarea class="form-control" id="editServiceRequirements" rows="2">No special preparation needed. Please remove any metal objects before the procedure.</textarea>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Availability</label>
+              <div class="d-flex flex-wrap gap-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="mon" id="editAvailableMonday" checked>
+                  <label class="form-check-label" for="editAvailableMonday">Mon</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="tue" id="editAvailableTuesday" checked>
+                  <label class="form-check-label" for="editAvailableTuesday">Tue</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="wed" id="editAvailableWednesday" checked>
+                  <label class="form-check-label" for="editAvailableWednesday">Wed</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="thu" id="editAvailableThursday" checked>
+                  <label class="form-check-label" for="editAvailableThursday">Thu</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="fri" id="editAvailableFriday" checked>
+                  <label class="form-check-label" for="editAvailableFriday">Fri</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="sat" id="editAvailableSaturday">
+                  <label class="form-check-label" for="editAvailableSaturday">Sat</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="sun" id="editAvailableSunday">
+                  <label class="form-check-label" for="editAvailableSunday">Sun</label>
+                </div>
+              </div>
+            </div>
+            
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="editStartTime" class="form-label">Start Time</label>
+                <input type="time" class="form-control" id="editStartTime" value="09:00" required>
+              </div>
+              <div class="col-md-6">
+                <label for="editEndTime" class="form-label">End Time</label>
+                <input type="time" class="form-control" id="editEndTime" value="17:00" required>
+              </div>
+            </div>
+            
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" id="editServiceStatus" checked>
+              <label class="form-check-label" for="editServiceStatus">Service is active</label>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer" style="border-top: none; padding: 0 25px 20px;">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="updateServiceBtn">Update Service</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Service Modal -->
+  <div class="modal fade" id="deleteServiceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content" style="border-radius: 12px;">
+        <div class="modal-header" style="border-bottom: none; padding: 20px 25px;">
+          <h5 class="modal-title fw-bold">Delete Service</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="padding: 0 25px 20px;">
+          <p>Are you sure you want to delete <strong>X-Ray</strong>? This action cannot be undone.</p>
+          <div class="alert alert-warning" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> This will remove all appointments and records associated with this service.
+          </div>
+        </div>
+        <div class="modal-footer" style="border-top: none; padding: 0 25px 20px;">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmDeleteServiceBtn">Delete Service</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS Bundle with Popper -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+      // Sidebar Toggle
+      const sidebarToggle = document.getElementById('sidebarToggle');
+      sidebarToggle.addEventListener('click', function() {
+        document.getElementById('sidebar').classList.toggle('active');
+        document.getElementById('main-content').style.width = 
+          document.getElementById('sidebar').classList.contains('active') ? '100%' : 'calc(100% - var(--sidebar-width))';
+      });
+      
+      // Add Service Form Submission
+      const saveServiceBtn = document.getElementById('saveServiceBtn');
+      saveServiceBtn.addEventListener('click', function() {
+        // Get form values
+        const serviceName = document.getElementById('serviceName').value;
+        const servicePrice = document.getElementById('servicePrice').value;
+        
+        if (!serviceName || !servicePrice) {
+          alert('Please fill in all required fields');
+          return;
+        }
+        
+        // Show saving state
+        const originalText = this.innerHTML;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+        this.disabled = true;
+        
+        // Simulate API call
+        setTimeout(() => {
+          // Create new service element
+          const newService = document.createElement('div');
+          newService.className = 'service-card';
+          newService.innerHTML = `
+            <div class="card-body p-3 d-flex align-items-center">
+              <div class="service-icon lab">
+                <i class="fas fa-flask"></i>
+              </div>
+              <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h5 class="fw-bold mb-1">${serviceName}</h5>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                      <span class="category-badge category-lab">${document.getElementById('serviceCategory').value}</span>
+                      <span class="badge bg-light text-dark">${document.getElementById('serviceSubcategory').value || 'General'}</span>
+                    </div>
+                    <p class="text-muted mb-0">${document.getElementById('serviceDescription').value}</p>
+                  </div>
+                  <div>
+                    <span class="status-badge status-active mb-2 d-block">Active</span>
+                    <div class="d-flex">
+                      <button class="action-btn edit-btn" data-bs-toggle="modal" data-bs-target="#editServiceModal">
+                        <i class="fas fa-edit"></i>
+                      </button>
+                      <button class="action-btn delete-btn" data-bs-toggle="modal" data-bs-target="#deleteServiceModal">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="row mt-3">
+                  <div class="col-md-3 mb-2 mb-md-0">
+                    <div class="d-flex">
+                      <i class="fas fa-tag text-muted me-2 mt-1" style="width: 18px;"></i>
+                      <div>
+                        <div class="text-muted small">Price</div>
+                        <div class="fw-bold">$${servicePrice}</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3 mb-2 mb-md-0">
+                    <div class="d-flex">
+                      <i class="fas fa-clock text-muted me-2 mt-1" style="width: 18px;"></i>
+                      <div>
+                        <div class="text-muted small">Duration</div>
+                        <div>${document.getElementById('serviceDuration').value} minutes</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3 mb-2 mb-md-0">
+                    <div class="d-flex">
+                      <i class="fas fa-chart-line text-muted me-2 mt-1" style="width: 18px;"></i>
+                      <div>
+                        <div class="text-muted small">Utilization</div>
+                        <div>New service</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="d-flex">
+                      <i class="fas fa-user-check text-muted me-2 mt-1" style="width: 18px;"></i>
+                      <div>
+                        <div class="text-muted small">Today's Appointments</div>
+                        <div>0</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          
+          // Add to service list
+          document.querySelector('.service-card').parentNode.insertBefore(newService, document.querySelector('.service-card'));
+          
+          // Reset form
+          document.getElementById('addServiceForm').reset();
+          
+          // Show success message
+          const successMsg = document.createElement('div');
+          successMsg.className = 'alert alert-success alert-dismissible fade show position-fixed bottom-0 end-0 m-3';
+          successMsg.style.zIndex = '9999';
+          successMsg.innerHTML = `
+            <strong>Service added successfully!</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          `;
+          
+          document.body.appendChild(successMsg);
+          
+          // Close modal
+          const addServiceModal = bootstrap.Modal.getInstance(document.getElementById('addServiceModal'));
+          addServiceModal.hide();
+          
+          // Reset button
+          this.innerHTML = originalText;
+          this.disabled = false;
+          
+          // Auto-dismiss success message
+          setTimeout(() => {
+            const alert = document.querySelector('.alert');
+            if (alert) {
+              alert.remove();
+            }
+          }, 3000);
+        }, 1000);
+      });
+      
+      // Update Service Form Submission
+      const updateServiceBtn = document.getElementById('updateServiceBtn');
+      updateServiceBtn.addEventListener('click', function() {
+        // Show saving state
+        const originalText = this.innerHTML;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+        this.disabled = true;
+        
+        // Simulate API call
+        setTimeout(() => {
+          // Update first service card as example
+          const firstService = document.querySelector('.service-card');
+          if (firstService) {
+            firstService.querySelector('h5').textContent = document.getElementById('editServiceName').value;
+            firstService.querySelector('.category-badge').textContent = document.getElementById('editServiceCategory').value;
+            firstService.querySelector('.category-badge').className = 'category-badge';
+            
+            // Add appropriate category class
+            const category = document.getElementById('editServiceCategory').value.toLowerCase();
+            if (category.includes('laboratory')) {
+              firstService.querySelector('.category-badge').classList.add('category-lab');
+              firstService.querySelector('.service-icon').className = 'service-icon lab';
+              firstService.querySelector('.service-icon i').className = 'fas fa-flask';
+            } else if (category.includes('imaging')) {
+              firstService.querySelector('.category-badge').classList.add('category-imaging');
+              firstService.querySelector('.service-icon').className = 'service-icon imaging';
+              firstService.querySelector('.service-icon i').className = 'fas fa-x-ray';
+            } else if (category.includes('consultation')) {
+              firstService.querySelector('.category-badge').classList.add('category-consultation');
+              firstService.querySelector('.service-icon').className = 'service-icon consultation';
+              firstService.querySelector('.service-icon i').className = 'fas fa-user-md';
+            } else if (category.includes('procedure')) {
+              firstService.querySelector('.category-badge').classList.add('category-procedure');
+              firstService.querySelector('.service-icon').className = 'service-icon procedure';
+              firstService.querySelector('.service-icon i').className = 'fas fa-tooth';
+            }
+            
+            firstService.querySelector('.text-muted').textContent = document.getElementById('editServiceDescription').value;
+            firstService.querySelectorAll('.fw-bold')[0].textContent = '$' + document.getElementById('editServicePrice').value;
+            firstService.querySelectorAll('div')[13].textContent = document.getElementById('editServiceDuration').value + ' minutes';
+          }
+          
+          // Show success message
+          const successMsg = document.createElement('div');
+          successMsg.className = 'alert alert-success alert-dismissible fade show position-fixed bottom-0 end-0 m-3';
+          successMsg.style.zIndex = '9999';
+          successMsg.innerHTML = `
+            <strong>Service updated successfully!</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          `;
+          
+          document.body.appendChild(successMsg);
+          
+          // Close modal
+          const editServiceModal = bootstrap.Modal.getInstance(document.getElementById('editServiceModal'));
+          editServiceModal.hide();
+          
+          // Reset button
+          this.innerHTML = originalText;
+          this.disabled = false;
+          
+          // Auto-dismiss success message
+          setTimeout(() => {
+            const alert = document.querySelector('.alert');
+            if (alert) {
+              alert.remove();
+            }
+          }, 3000);
+        }, 1000);
+      });
+      
+      // Delete Service Confirmation
+      const confirmDeleteServiceBtn = document.getElementById('confirmDeleteServiceBtn');
+      confirmDeleteServiceBtn.addEventListener('click', function() {
+        // Show deleting state
+        const originalText = this.innerHTML;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+        this.disabled = true;
+        
+        // Simulate API call
+        setTimeout(() => {
+          // Remove first service card as example
+          const firstService = document.querySelector('.service-card');
+          if (firstService) {
+            firstService.remove();
+          }
+          
+          // Show success message
+          const successMsg = document.createElement('div');
+          successMsg.className = 'alert alert-success alert-dismissible fade show position-fixed bottom-0 end-0 m-3';
+          successMsg.style.zIndex = '9999';
+          successMsg.innerHTML = `
+            <strong>Service deleted successfully!</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          `;
+          
+          document.body.appendChild(successMsg);
+          
+          // Close modal
+          const deleteServiceModal = bootstrap.Modal.getInstance(document.getElementById('deleteServiceModal'));
+          deleteServiceModal.hide();
+          
+          // Reset button
+          this.innerHTML = originalText;
+          this.disabled = false;
+          
+          // Auto-dismiss success message
+          setTimeout(() => {
+            const alert = document.querySelector('.alert');
+            if (alert) {
+              alert.remove();
+            }
+          }, 3000);
+        }, 1000);
+      });
+      
+      // Filter functionality
+      document.querySelectorAll('.filter-pill i').forEach(icon => {
+        icon.addEventListener('click', function(e) {
+          e.stopPropagation();
+          this.closest('.filter-pill').remove();
+        });
+      });
+      
+      // Category filter change
+      document.getElementById('categoryFilter').addEventListener('change', function() {
+        const category = this.value;
+        console.log(`Filtering services by category: ${category}`);
+        // In a real app, this would filter the service list
+      });
+      
+      // Status filter change
+      document.getElementById('statusFilter').addEventListener('change', function() {
+        const status = this.value;
+        console.log(`Filtering services by status: ${status}`);
+        // In a real app, this would filter the service list
+      });
+    });
+  </script>
+</body>
+</html>

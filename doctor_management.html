@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Management - MediCare Admin</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --success-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --sidebar-width: 250px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f7fb;
+            color: var(--dark-color);
+            overflow-x: hidden;
+        }
+        
+        /* Sidebar Styles */
+        #sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            transition: all 0.3s;
+            z-index: 1000;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        #sidebar .sidebar-header {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        #sidebar .sidebar-header h3 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        #sidebar ul.components {
+            padding: 0;
+            list-style: none;
+        }
+        
+        #sidebar ul li a {
+            padding: 15px 20px;
+            font-size: 16px;
+            display: block;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        #sidebar ul li a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid white;
+        }
+        
+        #sidebar ul li.active > a {
+            background: rgba(255, 255, 255, 0.15);
+            border-left: 4px solid white;
+        }
+        
+        #sidebar ul li a i {
+            margin-right: 10px;
+            width: 25px;
+            text-align: center;
+        }
+        
+        /* Content Styles */
+        #content {
+            width: calc(100% - var(--sidebar-width));
+            padding: 20px;
+            min-height: 100vh;
+            transition: all 0.3s;
+            margin-left: var(--sidebar-width);
+        }
+        
+        #navbar-top {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        
+        #sidebarCollapse {
+            display: none;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+            border: none;
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: white;
+            font-weight: 600;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .form-control, .form-select {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px 15px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            border-radius: 8px;
+            padding: 10px 20px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .doctor-item {
+            display: flex;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+        
+        .doctor-item:last-child {
+            border-bottom: none;
+        }
+        
+        .doctor-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .doctor-info h5 {
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .doctor-meta {
+            font-size: 13px;
+            color: #6c757d;
+        }
+        
+        .doctor-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-available {
+            background-color: #d4edda;
+            color: #3c763d;
+        }
+        
+        .status-on-leave {
+            background-color: #fff3cd;
+            color: #85754d;
+        }
+        
+        .status-unavailable {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .doctor-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 5px;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .availability-schedule {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .schedule-day {
+            text-align: center;
+            padding: 5px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+        
+        .schedule-day.active {
+            background-color: #e9ecef;
+        }
+        
+        .schedule-day.today {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .schedule-time {
+            background-color: #e9ecef;
+            border-radius: 5px;
+            padding: 3px 5px;
+            font-size: 12px;
+            margin-top: 5px;
+            text-align: center;
+        }
+        
+        .doctor-specialty {
+            display: inline-block;
+            background-color: #e9ecef;
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            #sidebar {
+                margin-left: -var(--sidebar-width);
+            }
+            #sidebar.active {
+                margin-left: 0;
+            }
+            #content {
+                width: 100%;
+                margin-left: 0;
+            }
+            #sidebarCollapse {
+                display: block;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            #sidebar {
+                width: 200px;
+                --sidebar-width: 200px;
+            }
+            
+            .doctor-actions {
+                margin-top: 10px;
+                margin-left: 0;
+                justify-content: flex-end;
+            }
+            
+            .doctor-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .doctor-avatar {
+                margin-bottom: 10px;
+            }
+        }
+        
+        .search-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .search-filter input, .search-filter select {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .modal-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 15px;
+            display: block;
+            background-color: #e9ecef;
+        }
+        
+        .modal-avatar-placeholder {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #6c757d;
+            margin: 0 auto 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav id="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-hospital"></i> MediCare Admin</h3>
+        </div>
+
+        <ul class="components">
+            <li>
+                <a href="index.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            </li>
+            <li>
+                <a href="hospital-profile.html"><i class="fas fa-hospital"></i> Hospital Profile</a>
+            </li>
+            <li class="active">
+                <a href="doctor-management.html"><i class="fas fa-user-md"></i> Doctor Management</a>
+            </li>
+            <li>
+                <a href="appointment-management.html"><i class="fas fa-calendar-check"></i> Appointment Management</a>
+            </li>
+            <li>
+                <a href="patient-management.html"><i class="fas fa-users"></i> Patient Management</a>
+            </li>
+            <li>
+                <a href="service-management.html"><i class="fas fa-flask"></i> Service Management</a>
+            </li>
+            <li>
+                <a href="availability.html"><i class="fas fa-clock"></i> Hospital Availability</a>
+            </li>
+            <li>
+                <a href="analytics.html"><i class="fas fa-chart-line"></i> Analytics & Reports</a>
+            </li>
+            <li>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications <span class="notification-badge">5</span></a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Page Content -->
+    <div id="content">
+        <button id="sidebarCollapse" class="btn">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <nav id="navbar-top" class="navbar navbar-expand-lg navbar-light">
+            <div class="container-fluid">
+                <h2 class="h4 mb-0">Doctor Management</h2>
+                <div class="ms-auto d-flex align-items-center">
+                    <div class="dropdown me-3">
+                        <button class="btn btn-light dropdown-toggle" type="button" id="notificationDropdown" data-bs-toggle="dropdown">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge bg-danger rounded-circle" style="position: absolute; top: 8px; right: 8px; font-size: 0.6em;">3</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" style="width: 350px;">
+                            <li><h6 class="dropdown-header">Notifications</h6></li>
+                            <li><a class="dropdown-item" href="#"><strong>New Appointment:</strong> John Doe with Dr. Smith at 10:00 AM</a></li>
+                            <li><a class="dropdown-item" href="#"><strong>Pending Approval:</strong> 2 new patient registrations</a></li>
+                            <li><a class="dropdown-item" href="#"><strong>Low Stock:</strong> Blood test kits running low</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-center" href="notifications.html">View all notifications</a></li>
+                        </ul>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn d-flex align-items-center" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                            <img src="https://ui-avatars.com/api/?name=Hospital+Admin&background=4361ee&color=fff" class="user-avatar" alt="Admin">
+                            <span>Admin</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i> Profile</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i> Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="h5">All Doctors</h3>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDoctorModal">
+                <i class="fas fa-plus me-2"></i> Add New Doctor
+            </button>
+        </div>
+        
+        <div class="search-filter">
+            <input type="text" class="form-control" id="doctorSearch" placeholder="Search doctors...">
+            <select class="form-select" id="specialtyFilter">
+                <option value="">All Specialties</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Neurology">Neurology</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="Dermatology">Dermatology</option>
+            </select>
+            <select class="form-select" id="statusFilter">
+                <option value="">All Status</option>
+                <option value="available">Available</option>
+                <option value="on-leave">On Leave</option>
+                <option value="unavailable">Unavailable</option>
+            </select>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card text-center p-3">
+                    <div class="display-6 text-primary">12</div>
+                    <div class="text-muted">Total Doctors</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card text-center p-3">
+                    <div class="display-6 text-success">9</div>
+                    <div class="text-muted">Available Today</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card text-center p-3">
+                    <div class="display-6 text-warning">2</div>
+                    <div class="text-muted">On Leave</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card text-center p-3">
+                    <div class="display-6 text-danger">1</div>
+                    <div class="text-muted">Unavailable</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Doctor List</span>
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary active"><i class="fas fa-list"></i> List View</button>
+                    <button class="btn btn-outline-primary"><i class="fas fa-th-large"></i> Grid View</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Doctor</th>
+                                <th>Specialty</th>
+                                <th>Experience</th>
+                                <th>Consultation Fee</th>
+                                <th>Status</th>
+                                <th>Appointments Today</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://ui-avatars.com/api/?name=Dr.+Smith&background=4361ee&color=fff" class="doctor-avatar" alt="Dr. Smith">
+                                        <div>
+                                            <h6 class="mb-0">Dr. John Smith</h6>
+                                            <small class="text-muted">Cardiology</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="doctor-specialty">Cardiology</span>
+                                    <span class="doctor-specialty">Heart Surgery</span>
+                                </td>
+                                <td>15 years</td>
+                                <td>$120</td>
+                                <td><span class="doctor-status status-available">Available</span></td>
+                                <td>6/8 slots</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editDoctorModal">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#scheduleModal">
+                                            <i class="fas fa-clock"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://ui-avatars.com/api/?name=Dr.+Johnson&background=3f37c9&color=fff" class="doctor-avatar" alt="Dr. Johnson">
+                                        <div>
+                                            <h6 class="mb-0">Dr. Sarah Johnson</h6>
+                                            <small class="text-muted">Neurology</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="doctor-specialty">Neurology</span>
+                                    <span class="doctor-specialty">Stroke Care</span>
+                                </td>
+                                <td>12 years</td>
+                                <td>$110</td>
+                                <td><span class="doctor-status status-on-leave">On Leave</span></td>
+                                <td>0/0 slots</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editDoctorModal">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#scheduleModal">
+                                            <i class="fas fa-clock"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://ui-avatars.com/api/?name=Dr.+Williams&background=4cc9f0&color=000" class="doctor-avatar" alt="Dr. Williams">
+                                        <div>
+                                            <h6 class="mb-0">Dr. Michael Williams</h6>
+                                            <small class="text-muted">Orthopedics</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="doctor-specialty">Orthopedics</span>
+                                    <span class="doctor-specialty">Sports Medicine</span>
+                                </td>
+                                <td>10 years</td>
+                                <td>$100</td>
+                                <td><span class="doctor-status status-available">Available</span></td>
+                                <td>5/7 slots</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editDoctorModal">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#scheduleModal">
+                                            <i class="fas fa-clock"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://ui-avatars.com/api/?name=Dr.+Davis&background=ff9e00&color=000" class="doctor-avatar" alt="Dr. Davis">
+                                        <div>
+                                            <h6 class="mb-0">Dr. Emily Davis</h6>
+                                            <small class="text-muted">Pediatrics</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="doctor-specialty">Pediatrics</span>
+                                    <span class="doctor-specialty">Child Nutrition</span>
+                                </td>
+                                <td>8 years</td>
+                                <td>$90</td>
+                                <td><span class="doctor-status status-available">Available</span></td>
+                                <td>4/6 slots</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editDoctorModal">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#scheduleModal">
+                                            <i class="fas fa-clock"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://ui-avatars.com/api/?name=Dr.+Miller&background=ff5252&color=fff" class="doctor-avatar" alt="Dr. Miller">
+                                        <div>
+                                            <h6 class="mb-0">Dr. Robert Miller</h6>
+                                            <small class="text-muted">Dermatology</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="doctor-specialty">Dermatology</span>
+                                    <span class="doctor-specialty">Cosmetic Procedures</span>
+                                </td>
+                                <td>14 years</td>
+                                <td>$130</td>
+                                <td><span class="doctor-status status-unavailable">Unavailable</span></td>
+                                <td>0/5 slots</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editDoctorModal">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#scheduleModal">
+                                            <i class="fas fa-clock"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Add Doctor Modal -->
+        <div class="modal fade" id="addDoctorModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add New Doctor</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form>
+                            <div class="row">
+                                <div class="col-md-4 text-center">
+                                    <div class="modal-avatar-placeholder">
+                                        <i class="fas fa-user-md"></i>
+                                    </div>
+                                    <input type="file" class="form-control mt-2" id="doctorPhoto" accept="image/*">
+                                    <div class="form-text">Upload photo (max 2MB)</div>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="firstName" class="form-label">First Name</label>
+                                            <input type="text" class="form-control" id="firstName" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="lastName" class="form-label">Last Name</label>
+                                            <input type="text" class="form-control" id="lastName" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="specialty" class="form-label">Specialty</label>
+                                        <select class="form-select" id="specialty" required>
+                                            <option value="">Select Specialty</option>
+                                            <option value="Cardiology">Cardiology</option>
+                                            <option value="Neurology">Neurology</option>
+                                            <option value="Orthopedics">Orthopedics</option>
+                                            <option value="Pediatrics">Pediatrics</option>
+                                            <option value="Dermatology">Dermatology</option>
+                                            <option value="Oncology">Oncology</option>
+                                            <option value="Gastroenterology">Gastroenterology</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="qualification" class="form-label">Qualifications</label>
+                                            <input type="text" class="form-control" id="qualification" placeholder="MBBS, MD, etc.">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="experience" class="form-label">Years of Experience</label>
+                                            <input type="number" class="form-control" id="experience" min="1" max="50">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="consultationFee" class="form-label">Consultation Fee ($)</label>
+                                        <input type="number" class="form-control" id="consultationFee" min="10" max="500">
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Status</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="status" id="statusAvailable" value="available" checked>
+                                            <label class="form-check-label" for="statusAvailable">
+                                                Available
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="status" id="statusOnLeave" value="on-leave">
+                                            <label class="form-check-label" for="statusOnLeave">
+                                                On Leave
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="status" id="statusUnavailable" value="unavailable">
+                                            <label class="form-check-label" for="statusUnavailable">
+                                                Unavailable
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h5 class="mt-4 mb-3">Availability Schedule</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Working Days</label>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="mon" id="mon" checked>
+                                            <label class="form-check-label" for="mon">Mon</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="tue" id="tue" checked>
+                                            <label class="form-check-label" for="tue">Tue</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="wed" id="wed" checked>
+                                            <label class="form-check-label" for="wed">Wed</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="thu" id="thu" checked>
+                                            <label class="form-check-label" for="thu">Thu</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="fri" id="fri" checked>
+                                            <label class="form-check-label" for="fri">Fri</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="sat" id="sat">
+                                            <label class="form-check-label" for="sat">Sat</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="sun" id="sun">
+                                            <label class="form-check-label" for="sun">Sun</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="workingHours" class="form-label">Working Hours</label>
+                                    <select class="form-select" id="workingHours">
+                                        <option value="8:00-16:00">8:00 AM - 4:00 PM</option>
+                                        <option value="9:00-17:00" selected>9:00 AM - 5:00 PM</option>
+                                        <option value="10:00-18:00">10:00 AM - 6:00 PM</option>
+                                        <option value="custom">Custom Hours</option>
+                                    </select>
+                                    <div id="customHours" class="mt-2" style="display: none;">
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <input type="time" class="form-control" value="09:00">
+                                            </div>
+                                            <div class="col-6">
+                                                <input type="time" class="form-control" value="17:00">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="bio" class="form-label">Bio/Description</label>
+                                <textarea class="form-control" id="bio" rows="3" placeholder="Enter a brief bio for the doctor..."></textarea>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary">Add Doctor</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Edit Doctor Modal (same structure as Add Doctor Modal, just pre-filled with data) -->
+        <div class="modal fade" id="editDoctorModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Edit Doctor Profile</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <!-- Similar content to Add Doctor Modal but with pre-filled values -->
+                        <form>
+                            <div class="row">
+                                <div class="col-md-4 text-center">
+                                    <img src="https://ui-avatars.com/api/?name=Dr.+Smith&background=4361ee&color=fff" class="modal-avatar" alt="Dr. Smith">
+                                    <input type="file" class="form-control mt-2" id="editDoctorPhoto" accept="image/*">
+                                    <div class="form-text">Upload new photo (max 2MB)</div>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="editFirstName" class="form-label">First Name</label>
+                                            <input type="text" class="form-control" id="editFirstName" value="John" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="editLastName" class="form-label">Last Name</label>
+                                            <input type="text" class="form-control" id="editLastName" value="Smith" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="editSpecialty" class="form-label">Specialty</label>
+                                        <select class="form-select" id="editSpecialty" required>
+                                            <option value="Cardiology" selected>Cardiology</option>
+                                            <option value="Neurology">Neurology</option>
+                                            <option value="Orthopedics">Orthopedics</option>
+                                            <option value="Pediatrics">Pediatrics</option>
+                                            <option value="Dermatology">Dermatology</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="editQualification" class="form-label">Qualifications</label>
+                                            <input type="text" class="form-control" id="editQualification" value="MBBS, MD, DM (Cardiology)">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="editExperience" class="form-label">Years of Experience</label>
+                                            <input type="number" class="form-control" id="editExperience" value="15" min="1" max="50">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="editConsultationFee" class="form-label">Consultation Fee ($)</label>
+                                        <input type="number" class="form-control" id="editConsultationFee" value="120" min="10" max="500">
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Status</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="editStatus" id="editStatusAvailable" value="available" checked>
+                                            <label class="form-check-label" for="editStatusAvailable">
+                                                Available
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="editStatus" id="editStatusOnLeave" value="on-leave">
+                                            <label class="form-check-label" for="editStatusOnLeave">
+                                                On Leave
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="editStatus" id="editStatusUnavailable" value="unavailable">
+                                            <label class="form-check-label" for="editStatusUnavailable">
+                                                Unavailable
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h5 class="mt-4 mb-3">Availability Schedule</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Working Days</label>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="mon" id="editMon" checked>
+                                            <label class="form-check-label" for="editMon">Mon</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="tue" id="editTue" checked>
+                                            <label class="form-check-label" for="editTue">Tue</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="wed" id="editWed" checked>
+                                            <label class="form-check-label" for="editWed">Wed</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="thu" id="editThu" checked>
+                                            <label class="form-check-label" for="editThu">Thu</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="fri" id="editFri" checked>
+                                            <label class="form-check-label" for="editFri">Fri</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="sat" id="editSat">
+                                            <label class="form-check-label" for="editSat">Sat</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="sun" id="editSun">
+                                            <label class="form-check-label" for="editSun">Sun</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="editWorkingHours" class="form-label">Working Hours</label>
+                                    <select class="form-select" id="editWorkingHours">
+                                        <option value="8:00-16:00">8:00 AM - 4:00 PM</option>
+                                        <option value="9:00-17:00" selected>9:00 AM - 5:00 PM</option>
+                                        <option value="10:00-18:00">10:00 AM - 6:00 PM</option>
+                                        <option value="custom">Custom Hours</option>
+                                    </select>
+                                    <div id="editCustomHours" class="mt-2" style="display: none;">
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <input type="time" class="form-control" value="09:00">
+                                            </div>
+                                            <div class="col-6">
+                                                <input type="time" class="form-control" value="17:00">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="editBio" class="form-label">Bio/Description</label>
+                                <textarea class="form-control" id="editBio" rows="3">Dr. Smith is a board-certified cardiologist with over 15 years of experience in diagnosing and treating heart conditions. He specializes in minimally invasive cardiac procedures and has published numerous research papers in leading medical journals.</textarea>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Schedule Modal -->
+        <div class="modal fade" id="scheduleModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Dr. John Smith's Weekly Schedule</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="availability-schedule">
+                            <div class="schedule-day today">
+                                Mon
+                                <div class="schedule-time">9:00 AM - 5:00 PM</div>
+                            </div>
+                            <div class="schedule-day active">
+                                Tue
+                                <div class="schedule-time">9:00 AM - 5:00 PM</div>
+                            </div>
+                            <div class="schedule-day active">
+                                Wed
+                                <div class="schedule-time">9:00 AM - 5:00 PM</div>
+                            </div>
+                            <div class="schedule-day active">
+                                Thu
+                                <div class="schedule-time">9:00 AM - 5:00 PM</div>
+                            </div>
+                            <div class="schedule-day active">
+                                Fri
+                                <div class="schedule-time">9:00 AM - 5:00 PM</div>
+                            </div>
+                            <div class="schedule-day">
+                                Sat
+                                <div class="schedule-time">Closed</div>
+                            </div>
+                            <div class="schedule-day">
+                                Sun
+                                <div class="schedule-time">Closed</div>
+                            </div>
+                        </div>
+                        
+                        <h5 class="mt-4 mb-3">Upcoming Leave Requests</h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Annual Leave</h6>
+                                            <small class="text-muted">July 15 - July 22, 2023</small>
+                                        </div>
+                                        <span class="badge bg-warning rounded-pill">Pending</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Medical Leave</h6>
+                                            <small class="text-muted">August 5 - August 10, 2023</small>
+                                        </div>
+                                        <span class="badge bg-success rounded-pill">Approved</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <h5 class="mt-4 mb-3">Set Availability</h5>
+                        <form>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="availabilityDate" class="form-label">Date</label>
+                                    <input type="date" class="form-control" id="availabilityDate">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="availabilityStatus" class="form-label">Status</label>
+                                    <select class="form-select" id="availabilityStatus">
+                                        <option value="available">Available</option>
+                                        <option value="on-leave">On Leave</option>
+                                        <option value="unavailable">Unavailable</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Working Hours</label>
+                                <div class="row">
+                                    <div class="col-5">
+                                        <input type="time" class="form-control" value="09:00">
+                                    </div>
+                                    <div class="col-2 text-center pt-2">
+                                        to
+                                    </div>
+                                    <div class="col-5">
+                                        <input type="time" class="form-control" value="17:00">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="availabilityNotes" class="form-label">Notes (Optional)</label>
+                                <textarea class="form-control" id="availabilityNotes" rows="2" placeholder="Enter any additional information..."></textarea>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Toggle sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarCollapse = document.getElementById('sidebarCollapse');
+            
+            sidebarCollapse.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+            });
+            
+            // Working hours custom option toggle
+            const workingHoursSelect = document.getElementById('workingHours');
+            const customHoursDiv = document.getElementById('customHours');
+            
+            if (workingHoursSelect && customHoursDiv) {
+                workingHoursSelect.addEventListener('change', function() {
+                    if (this.value === 'custom') {
+                        customHoursDiv.style.display = 'block';
+                    } else {
+                        customHoursDiv.style.display = 'none';
+                    }
+                });
+            }
+            
+            // Edit modal working hours custom option toggle
+            const editWorkingHoursSelect = document.getElementById('editWorkingHours');
+            const editCustomHoursDiv = document.getElementById('editCustomHours');
+            
+            if (editWorkingHoursSelect && editCustomHoursDiv) {
+                editWorkingHoursSelect.addEventListener('change', function() {
+                    if (this.value === 'custom') {
+                        editCustomHoursDiv.style.display = 'block';
+                    } else {
+                        editCustomHoursDiv.style.display = 'none';
+                    }
+                });
+            }
+            
+            // Search functionality
+            const doctorSearch = document.getElementById('doctorSearch');
+            if (doctorSearch) {
+                doctorSearch.addEventListener('keyup', function(e) {
+                    const searchTerm = e.target.value.toLowerCase();
+                    const rows = document.querySelectorAll('tbody tr');
+                    
+                    rows.forEach(row => {
+                        const text = row.textContent.toLowerCase();
+                        if (text.includes(searchTerm)) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            }
+            
+            // Filter by specialty
+            const specialtyFilter = document.getElementById('specialtyFilter');
+            if (specialtyFilter) {
+                specialtyFilter.addEventListener('change', function() {
+                    const selectedSpecialty = this.value.toLowerCase();
+                    const rows = document.querySelectorAll('tbody tr');
+                    
+                    rows.forEach(row => {
+                        const specialties = row.querySelector('.doctor-specialty');
+                        if (!selectedSpecialty || specialties.textContent.toLowerCase().includes(selectedSpecialty)) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            }
+            
+            // Filter by status
+            const statusFilter = document.getElementById('statusFilter');
+            if (statusFilter) {
+                statusFilter.addEventListener('change', function() {
+                    const selectedStatus = this.value;
+                    const rows = document.querySelectorAll('tbody tr');
+                    
+                    rows.forEach(row => {
+                        const statusElement = row.querySelector('.doctor-status');
+                        const statusClass = statusElement.className;
+                        
+                        if (!selectedStatus) {
+                            row.style.display = '';
+                        } else if (
+                            (selectedStatus === 'available' && statusClass.includes('status-available')) ||
+                            (selectedStatus === 'on-leave' && statusClass.includes('status-on-leave')) ||
+                            (selectedStatus === 'unavailable' && statusClass.includes('status-unavailable'))
+                        ) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            }
+            
+            // Add active class to current page in sidebar
+            const currentLocation = window.location.pathname.split('/').pop();
+            const sidebarLinks = document.querySelectorAll('#sidebar ul li a');
+            
+            sidebarLinks.forEach(link => {
+                const linkPath = link.getAttribute('href');
+                if (linkPath === currentLocation) {
+                    link.parentElement.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

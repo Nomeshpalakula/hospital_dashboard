@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Profile - MediCare Admin</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --success-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --sidebar-width: 250px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f7fb;
+            color: var(--dark-color);
+            overflow-x: hidden;
+        }
+        
+        /* Sidebar Styles */
+        #sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            transition: all 0.3s;
+            z-index: 1000;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        #sidebar .sidebar-header {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        #sidebar .sidebar-header h3 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        #sidebar ul.components {
+            padding: 0;
+            list-style: none;
+        }
+        
+        #sidebar ul li a {
+            padding: 15px 20px;
+            font-size: 16px;
+            display: block;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        #sidebar ul li a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid white;
+        }
+        
+        #sidebar ul li.active > a {
+            background: rgba(255, 255, 255, 0.15);
+            border-left: 4px solid white;
+        }
+        
+        #sidebar ul li a i {
+            margin-right: 10px;
+            width: 25px;
+            text-align: center;
+        }
+        
+        /* Content Styles */
+        #content {
+            width: calc(100% - var(--sidebar-width));
+            padding: 20px;
+            min-height: 100vh;
+            transition: all 0.3s;
+            margin-left: var(--sidebar-width);
+        }
+        
+        #navbar-top {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        
+        #sidebarCollapse {
+            display: none;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+            border: none;
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: white;
+            font-weight: 600;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .form-control, .form-select {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px 15px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            border-radius: 8px;
+            padding: 10px 20px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .photo-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 150px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .photo-item .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255, 50, 50, 0.7);
+            color: white;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .map-container {
+            height: 300px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+        
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            #sidebar {
+                margin-left: -var(--sidebar-width);
+            }
+            #sidebar.active {
+                margin-left: 0;
+            }
+            #content {
+                width: 100%;
+                margin-left: 0;
+            }
+            #sidebarCollapse {
+                display: block;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            #sidebar {
+                width: 200px;
+                --sidebar-width: 200px;
+            }
+        }
+        
+        .hospital-logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-right: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .logo-upload {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        
+        .logo-upload:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .logo-upload i {
+            font-size: 24px;
+            color: #aaa;
+        }
+        
+        .logo-upload input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav id="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-hospital"></i> MediCare Admin</h3>
+        </div>
+
+        <ul class="components">
+            <li>
+                <a href="index.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            </li>
+            <li class="active">
+                <a href="hospital-profile.html"><i class="fas fa-hospital"></i> Hospital Profile</a>
+            </li>
+            <li>
+                <a href="doctor-management.html"><i class="fas fa-user-md"></i> Doctor Management</a>
+            </li>
+            <li>
+                <a href="appointment-management.html"><i class="fas fa-calendar-check"></i> Appointment Management</a>
+            </li>
+            <li>
+                <a href="patient-management.html"><i class="fas fa-users"></i> Patient Management</a>
+            </li>
+            <li>
+                <a href="service-management.html"><i class="fas fa-flask"></i> Service Management</a>
+            </li>
+            <li>
+                <a href="availability.html"><i class="fas fa-clock"></i> Hospital Availability</a>
+            </li>
+            <li>
+                <a href="analytics.html"><i class="fas fa-chart-line"></i> Analytics & Reports</a>
+            </li>
+            <li>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications <span class="notification-badge">5</span></a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Page Content -->
+    <div id="content">
+        <button id="sidebarCollapse" class="btn">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <nav id="navbar-top" class="navbar navbar-expand-lg navbar-light">
+            <div class="container-fluid">
+                <h2 class="h4 mb-0">Hospital Profile Management</h2>
+                <div class="ms-auto d-flex align-items-center">
+                    <div class="dropdown me-3">
+                        <button class="btn btn-light dropdown-toggle" type="button" id="notificationDropdown" data-bs-toggle="dropdown">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge bg-danger rounded-circle" style="position: absolute; top: 8px; right: 8px; font-size: 0.6em;">3</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" style="width: 350px;">
+                            <li><h6 class="dropdown-header">Notifications</h6></li>
+                            <li><a class="dropdown-item" href="#"><strong>New Appointment:</strong> John Doe with Dr. Smith at 10:00 AM</a></li>
+                            <li><a class="dropdown-item" href="#"><strong>Pending Approval:</strong> 2 new patient registrations</a></li>
+                            <li><a class="dropdown-item" href="#"><strong>Low Stock:</strong> Blood test kits running low</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-center" href="notifications.html">View all notifications</a></li>
+                        </ul>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn d-flex align-items-center" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                            <img src="https://ui-avatars.com/api/?name=Hospital+Admin&background=4361ee&color=fff" class="user-avatar" alt="Admin">
+                            <span>Admin</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i> Profile</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i> Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        Basic Information
+                    </div>
+                    <div class="card-body">
+                        <form>
+                            <div class="logo-container">
+                                <div class="logo-upload">
+                                    <i class="fas fa-camera"></i>
+                                    <input type="file" id="logoUpload" accept="image/*">
+                                </div>
+                                <div>
+                                    <h5 class="ms-3">Hospital Logo</h5>
+                                    <p class="text-muted ms-3">Recommended size: 200x200 pixels</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="hospitalName" class="form-label">Hospital Name</label>
+                                <input type="text" class="form-control" id="hospitalName" value="MediCare General Hospital">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Address</label>
+                                <textarea class="form-control" id="address" rows="3">123 Health Street, Medical District, City, 50001</textarea>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone" class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" id="phone" value="+1 234 567 8900">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="email" value="info@medicare.com">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="specialties" class="form-label">Specialties</label>
+                                <input type="text" class="form-control" id="specialties" value="Cardiology, Neurology, Orthopedics, Pediatrics, Dermatology">
+                                <div class="form-text">Separate specialties with commas</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="accreditations" class="form-label">Accreditations & Certifications</label>
+                                <input type="text" class="form-control" id="accreditations" value="JCI, NABH, ISO 9001:2015">
+                                <div class="form-text">Separate accreditations with commas</div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="opCapacity" class="form-label">OP Capacity (Patients/Day)</label>
+                                    <input type="number" class="form-control" id="opCapacity" value="200">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="established" class="form-label">Year Established</label>
+                                    <input type="number" class="form-control" id="established" value="2005">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Hospital Description</label>
+                                <textarea class="form-control" id="description" rows="5">MediCare General Hospital is a premier healthcare facility providing comprehensive medical services to patients in the City area. Our state-of-the-art equipment and experienced medical professionals ensure the highest quality of care for our patients.</textarea>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header">
+                        Photos & Gallery
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Upload Photos</label>
+                            <input class="form-control" type="file" id="photoUpload" multiple accept="image/*">
+                            <div class="form-text">Upload high-quality images of your hospital (max 10 images)</div>
+                        </div>
+                        
+                        <div class="photo-gallery">
+                            <div class="photo-item">
+                                <img src="https://source.unsplash.com/featured/?hospital,exterior" alt="Hospital Exterior">
+                                <button class="remove-btn"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="photo-item">
+                                <img src="https://source.unsplash.com/featured/?hospital,lobby" alt="Hospital Lobby">
+                                <button class="remove-btn"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="photo-item">
+                                <img src="https://source.unsplash.com/featured/?hospital,room" alt="Hospital Room">
+                                <button class="remove-btn"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="photo-item">
+                                <img src="https://source.unsplash.com/featured/?hospital,equipment" alt="Medical Equipment">
+                                <button class="remove-btn"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        Google Maps Integration
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="mapEmbed" class="form-label">Google Maps Embed Code</label>
+                            <textarea class="form-control" id="mapEmbed" rows="4"><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.982717413771!2d74.85599531434497!3d12.86971332035494!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba35a11e3d835b5%3A0x4f88a4f8b1d0c7e5!2sMediCare%20General%20Hospital!5e0!3m2!1sen!2sin!4v1625345678901!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"></iframe></textarea>
+                            <div class="form-text">Get the embed code from Google Maps and paste it here</div>
+                        </div>
+                        
+                        <div class="map-container">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.982717413771!2d74.85599531434497!3d12.86971332035494!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba35a11e3d835b5%3A0x4f88a4f8b1d0c7e5!2sMediCare%20General%20Hospital!5e0!3m2!1sen!2sin!4v1625345678901!5m2!1sen!2sin" allowfullscreen="" loadi
